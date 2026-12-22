@@ -100,6 +100,11 @@
   .pay button.on{border-color:var(--accent);background:#fff1ec;color:var(--accent)}
   .cash.hidden{display:none}
 
+  .ordernote{display:flex;gap:8px;align-items:flex-start;margin-top:8px}
+  .ordernote label{font-size:14px;color:var(--muted);padding-top:8px;white-space:nowrap}
+  .ordernote textarea{flex:1;min-width:0;font-size:16px;font-family:inherit;color:var(--ink);padding:8px 10px;
+    border:1px solid var(--line);border-radius:10px;background:#fff;resize:vertical;min-height:40px}
+
   .picks{display:flex;flex-wrap:wrap;gap:4px}
   .picks:empty{display:none}
   .pick{border:1px solid var(--line);background:#faf6ef;border-radius:999px;padding:3px 8px;font-size:12px;font-weight:600}
@@ -262,6 +267,10 @@
       <button data-cash="500">$500</button>
     </div>
     <span class="change" id="change"></span>
+  </div>
+  <div class="ordernote">
+    <label for="note">備註</label>
+    <textarea id="note" rows="1" placeholder="可留空"></textarea>
   </div>
   <div class="actions">
     <button class="clear" id="clear">清除</button>
@@ -571,6 +580,7 @@ function resetOrder(){
   ITEMS.forEach(i => qty[i.id] = 0);
   Object.keys(picks).forEach(id => picks[id] = []);
   document.getElementById('paid').value = '';
+  document.getElementById('note').value = '';
   setPay('Payme');
 }
 document.getElementById('clear').addEventListener('click', resetOrder);
@@ -727,6 +737,8 @@ function orderText(total){
     msg += '\n收現金 $' + paid;
     msg += diff < 0 ? '\n唔夠，差 $' + (-diff) : '\n找續 $' + diff;
   }
+  const note = document.getElementById('note').value.trim();
+  if (note) msg += '\n備註：' + note;
   return msg;
 }
 
