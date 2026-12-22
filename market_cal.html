@@ -89,6 +89,7 @@
   .setactions .save{background:var(--accent2);color:#fff}
   .setactions .back{background:#eee3d2}
   .setactions .test{background:#fff;border:1px solid var(--line)}
+  .setactions .clearday{background:#fff;border:1px solid var(--xmas);color:var(--xmas)}
   #setstatus,#sendstatus{font-size:13px;margin-top:10px;min-height:18px}
   #setstatus.ok,#sendstatus.ok{color:var(--accent2)}
   #setstatus.bad,#sendstatus.bad{color:var(--xmas)}
@@ -119,7 +120,6 @@
 <header>
   <div>
     <h1>FAT Factory 市集收錢計算機</h1>
-    <p>撳 ＋／－ 揀數量，下面自動計總數同找續。</p>
   </div>
   <button type="button" class="gear" id="openset">設定</button>
 </header>
@@ -166,7 +166,7 @@
     </div>
     <div class="item" id="card_wood">
       <div class="badge" id="b_wood"></div>
-      <div class="name">木牌</div>
+      <div class="name">單個牌子(木牌)</div>
       
       <div class="price">$30 <span class="orig">原價 $34</span> <span class="promo">市集優惠</span></div>
       <div class="picks" id="picks_wood"></div>
@@ -178,7 +178,7 @@
     </div>
     <div class="item" id="card_street">
       <div class="badge" id="b_street"></div>
-      <div class="name">香港街道牌</div>
+      <div class="name">單個牌子(香港街道牌)</div>
       
       <div class="price">$34 <span class="orig">原價 $43</span> <span class="promo">市集優惠</span></div>
       <div class="picks" id="picks_street"></div>
@@ -217,6 +217,17 @@
 <section>
   <h2>聖誕款 🎄</h2>
   <div class="grid" id="xmas">
+    <div class="item xmas" id="card_xmas_tree">
+      <div class="badge" id="b_xmas_tree"></div>
+      <div class="name">聖誕樹款</div>
+      <div class="price">$108</div>
+      <div class="picks" id="picks_xmas_tree"></div>
+      <div class="qty">
+        <button type="button" aria-label="減" data-id="xmas_tree" data-d="-1">−</button>
+        <span class="n zero" id="n_xmas_tree">0</span>
+        <button type="button" aria-label="加" data-id="xmas_tree" data-d="1">＋</button>
+      </div>
+    </div>
     <div class="item xmas" id="card_xmas_pack">
       <div class="badge" id="b_xmas_pack"></div>
       <div class="name">聖誕組合包（聖誕樹 + 聖誕襪）</div>
@@ -225,16 +236,6 @@
         <button type="button" aria-label="減" data-id="xmas_pack" data-d="-1">−</button>
         <span class="n zero" id="n_xmas_pack">0</span>
         <button type="button" aria-label="加" data-id="xmas_pack" data-d="1">＋</button>
-      </div>
-    </div>
-    <div class="item xmas" id="card_xmas_tree">
-      <div class="badge" id="b_xmas_tree"></div>
-      <div class="name">聖誕樹款（八哥、法鬥、灰貓）</div>
-      <div class="price">$108</div>
-      <div class="qty">
-        <button type="button" aria-label="減" data-id="xmas_tree" data-d="-1">−</button>
-        <span class="n zero" id="n_xmas_tree">0</span>
-        <button type="button" aria-label="加" data-id="xmas_tree" data-d="1">＋</button>
       </div>
     </div>
   </div>
@@ -299,6 +300,9 @@
     <button type="button" class="test" id="tgtest">傳送測試訊息</button>
     <button type="button" class="save" id="tgsave">儲存</button>
   </div>
+  <div class="setactions">
+    <button type="button" class="clearday" id="clearday">清除今日已記</button>
+  </div>
   <div id="setstatus"></div>
 </div>
 
@@ -318,12 +322,12 @@ const ITEMS = [
   {id:'set_wood',   g:'regular', name:'完整套裝（木牌）', price:102},
   {id:'set_street', g:'regular', name:'完整套裝（香港街道牌版）', price:111},
   {id:'body',       g:'regular', name:'單買主體', price:60},
-  {id:'wood',       g:'regular', name:'木牌', price:30, orig:34},
-  {id:'street',     g:'regular', name:'香港街道牌', price:34, orig:43},
+  {id:'wood',       g:'regular', name:'單個牌子(木牌)', price:30, orig:34},
+  {id:'street',     g:'regular', name:'單個牌子(香港街道牌)', price:34, orig:43},
   {id:'acc',        g:'regular', name:'單個配件', price:34, orig:39},
   {id:'custom',     g:'regular', name:'訂製費', price:20},
+  {id:'xmas_tree',  g:'xmas', name:'聖誕樹款', price:108},
   {id:'xmas_pack',  g:'xmas', name:'聖誕組合包（聖誕樹 + 聖誕襪）', price:63},
-  {id:'xmas_tree',  g:'xmas', name:'聖誕樹款（八哥、法鬥、灰貓）', price:108},
 ];
 const DEAL_PRICE = 102; // 新客：單買主體 + 聖誕組合包
 const qty = {};
@@ -361,14 +365,15 @@ const SIGN_ITEMS = {
 const BODIES = ['001 灰咪','002 吉娃娃','003 橘柴','004 橘咪','005 薩摩耶','006 黑白貓','007 水獺','008 英短貓','009 法鬥','010 八哥','011 黑咪','012 黑法鬥','013 黑柴'];
 const ACCESSORIES = ['行李箱','公事包','午餐袋','枕頭','廁紙','水杯','寵物碗'];
 const SET_ITEMS = {set_wood:true, set_street:true};
-const picks = {set_wood:[], set_street:[], wood:[], street:[], acc:[], body:[]};
+const TREE_TYPES = ['八哥','法鬥','灰貓'];
+const picks = {set_wood:[], set_street:[], wood:[], street:[], acc:[], body:[], xmas_tree:[]};
 let pickingId = null;
 let pickStep = 'sign';
 let pendingSign = '';
 let pendingBody = '';
 
 function needsChoice(id){
-  return !!SIGN_ITEMS[id] || id === 'acc' || id === 'body';
+  return !!SIGN_ITEMS[id] || id === 'acc' || id === 'body' || id === 'xmas_tree';
 }
 
 function signSummary(id){
@@ -415,6 +420,11 @@ function openSignPick(id){
   if (id === 'acc'){
     pickStep = 'acc';
     fillPicker('揀配件', ACCESSORIES);
+    return;
+  }
+  if (id === 'xmas_tree'){
+    pickStep = 'tree';
+    fillPicker('揀款式', TREE_TYPES);
     return;
   }
   if (SET_ITEMS[id]){
@@ -585,6 +595,13 @@ document.getElementById('done').addEventListener('click', () => {
 });
 
 
+document.getElementById('clearday').addEventListener('click', () => {
+  if (!confirm('確定清除今日已記？')) return;
+  try { localStorage.removeItem(DAY_KEY); } catch(e){}
+  showDay();
+  setStatus('setstatus', '已清除今日已記。', 'ok');
+});
+
 const TG_TOKEN_KEY = 'ff_tg_token';
 const TG_CHAT_KEY = 'ff_tg_chat';
 const TG_PENDING_KEY = 'ff_tg_pending';
@@ -681,7 +698,9 @@ function tgItemLines(){
     } else if (id === 'body'){
       tgGroups(picks.body.slice(deals)).forEach(g => rows.push(tgRow('單買主體', g.name, '(', ')', g.n, it.price * g.n)));
     } else if (id === 'wood' || id === 'street'){
-      rows.push(tgRow('單個牌子', it.name, '(', ')', charged, it.price * charged));
+      rows.push(tgRow('單個牌子', id === 'wood' ? '木牌' : '香港街道牌', '(', ')', charged, it.price * charged));
+    } else if (id === 'xmas_tree'){
+      tgGroups(picks.xmas_tree).forEach(g => rows.push(tgRow('聖誕樹款', g.name, '(', ')', g.n, it.price * g.n)));
     } else if (id === 'acc'){
       tgGroups(picks.acc).forEach(g => rows.push(tgRow('單個配件', g.name, '(', ')', g.n, it.price * g.n)));
     } else {
