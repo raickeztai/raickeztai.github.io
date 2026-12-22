@@ -32,11 +32,34 @@
   .msg.err{color:var(--accent);font-weight:700;}
   .msg.warn{color:#8a5a00;background:#fffbe9;border:1px dashed #e2c96a;border-radius:10px;padding:8px 10px;}
   .hide{display:none;}
+
+  /* header + dark mode toggle */
+  .themerow{display:flex;justify-content:flex-end;margin-bottom:8px;}
+  .themebtn{flex:none;width:auto;border:1px solid var(--line);background:#fff;color:var(--ink);
+    border-radius:12px;padding:9px 12px;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;}
+
+  /* dark mode（顏色同收錢計算機一樣） */
+  html.dark{color-scheme:dark;
+    --bg:#1b1714; --card:#262019; --ink:#f1e9df; --muted:#b8a898;
+    --accent:#ff7a5c; --accent2:#62c48f;
+    --line:#463b30;
+  }
+  html.dark textarea{background:#1f1a16;color:var(--ink);}
+  html.dark #output{background:#1c2420;}
+  html.dark textarea::placeholder{color:#8c7d6e;}
+  html.dark .secondary{background:#3a3128;color:var(--ink);}
+  html.dark .themebtn{background:#262019;color:var(--ink);}
+  html.dark .msg.warn{color:#f0d58a;background:#332b1a;border-color:#7a6a2e;}
 </style>
+<script>
+// 盡早套用已儲存嘅深色模式，避免閃白（同收錢計算機共用 ff_dark）
+(function(){ try { if (localStorage.getItem('ff_dark') === '1') document.documentElement.classList.add('dark'); } catch(e){} })();
+</script>
 </head>
 <body>
 <div class="wrap">
   <header>
+    <div class="themerow"><button type="button" class="themebtn" id="themeBtn">🌙 深色模式</button></div>
     <h1>FAT Factory 預訂客人訊息</h1>
     <p>將 Telegram 嘅預訂訊息貼入下面，撳「轉換」，就會變成可以直接 send 俾客人嘅訊息。</p>
   </header>
@@ -172,6 +195,25 @@
     // Pasted text changed: clear stale output so an old message isn't copied by mistake.
     if (output.value) { output.value = ''; warn.classList.add('hide'); setMsg(copyMsg, ''); }
   });
+})();
+</script>
+<script>
+(function(){
+  var DARK_KEY = 'ff_dark';
+  var btn = document.getElementById('themeBtn');
+  function isDark(){ return document.documentElement.classList.contains('dark'); }
+  function sync(){
+    var on = isDark();
+    btn.textContent = on ? '☀️ 淺色模式' : '🌙 深色模式';
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  btn.addEventListener('click', function(){
+    var on = !isDark();
+    document.documentElement.classList.toggle('dark', on);
+    try { localStorage.setItem(DARK_KEY, on ? '1' : '0'); } catch(e){}
+    sync();
+  });
+  sync();
 })();
 </script>
 </body>
