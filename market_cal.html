@@ -100,6 +100,18 @@
   .pay button.on{border-color:var(--accent);background:#fff1ec;color:var(--accent)}
   .cash.hidden{display:none}
 
+  .ordertype{display:flex;gap:8px;align-items:center;margin-top:8px}
+  .ordertype .otlbl{font-size:14px;color:var(--muted);white-space:nowrap}
+  .ordertype button{flex:1;padding:10px 6px;border-radius:12px;border:2px solid var(--line);background:#faf6ef;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer}
+  .ordertype button.on{border-color:var(--accent);background:#fff1ec;color:var(--accent)}
+  .preorder{margin-top:4px}
+  .preorder.hidden{display:none}
+  .preorder .pofield{display:flex;gap:8px;align-items:flex-start;margin-top:6px}
+  .preorder .pofield label{font-size:14px;color:var(--muted);padding-top:8px;width:76px;flex:none}
+  .preorder input,.preorder select,.preorder textarea{flex:1;min-width:0;font-size:16px;font-family:inherit;color:var(--ink);padding:8px 10px;
+    border:1px solid var(--line);border-radius:10px;background:#fff}
+  .preorder textarea{resize:vertical;min-height:40px}
+
   .ordernote{display:flex;gap:8px;align-items:flex-start;margin-top:8px}
   .ordernote label{font-size:14px;color:var(--muted);padding-top:8px;white-space:nowrap}
   .ordernote textarea{flex:1;min-width:0;font-size:16px;font-family:inherit;color:var(--ink);padding:8px 10px;
@@ -118,7 +130,42 @@
   .signgrid button:active{background:#f3eee6}
   .sheet .cancel{margin-top:14px;width:100%;padding:12px;border:none;border-radius:12px;background:#eee3d2;font-size:16px;font-weight:700}
   .line .subs{display:block;color:var(--muted);font-size:12px;margin-top:1px}
+
+  /* dark mode */
+  .themetoggle{display:flex;gap:8px}
+  .themetoggle button{flex:1;padding:10px 6px;border-radius:12px;border:2px solid var(--line);background:#faf6ef;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer}
+  .themetoggle button.on{border-color:var(--accent);background:#fff1ec;color:var(--accent)}
+  html.dark{color-scheme:dark;
+    --bg:#1b1714; --card:#262019; --ink:#f1e9df; --muted:#b8a898;
+    --accent:#ff7a5c; --accent2:#62c48f; --xmas:#ff7b84; --xmasbg:#33201f;
+    --line:#463b30;
+  }
+  html.dark .item.xmas{border-color:#6b3a3a}
+  html.dark .item.active{box-shadow:0 0 0 2px rgba(255,122,92,.3)}
+  html.dark .qty button{background:#332b23}
+  html.dark .qty button:active{background:#463b30}
+  html.dark .qty .n.zero{color:#6e6053}
+  html.dark .bar{background:#221c17;box-shadow:0 -6px 20px rgba(0,0,0,.4)}
+  html.dark .gear{background:#262019;color:var(--ink)}
+  html.dark .quick button{background:#332b23;color:var(--ink)}
+  html.dark .pay button,html.dark .ordertype button,html.dark .themetoggle button{background:#332b23}
+  html.dark .pay button.on,html.dark .ordertype button.on,html.dark .themetoggle button.on{background:#4a2a22}
+  html.dark .actions .clear,html.dark .sheet .cancel,html.dark .setactions .back{background:#3a3128;color:var(--ink)}
+  html.dark .cash input,html.dark .field input,html.dark .preorder input,html.dark .preorder select,html.dark .preorder textarea,html.dark .ordernote textarea{background:#1f1a16;color:var(--ink)}
+  html.dark input::placeholder,html.dark textarea::placeholder{color:#8c7d6e}
+  html.dark .field .eye{background:#332b23;color:var(--ink)}
+  html.dark .setactions .test{background:#262019;color:var(--ink)}
+  html.dark .setactions .clearday{background:#262019}
+  html.dark .pick{background:#332b23;color:var(--ink)}
+  html.dark .overlay{background:rgba(0,0,0,.6)}
+  html.dark .sheet{background:#262019}
+  html.dark .signgrid button{background:#332b23;border-color:#5a4c3e;color:var(--ink)}
+  html.dark .signgrid button:active{background:#463b30}
 </style>
+<script>
+// 盡早套用已儲存嘅深色模式，避免閃白
+(function(){ try { if (localStorage.getItem('ff_dark') === '1') document.documentElement.classList.add('dark'); } catch(e){} })();
+</script>
 </head>
 <body>
 <div id="calcpage">
@@ -250,7 +297,19 @@
 
 <div class="bar">
   <div class="lines" id="lines"></div>
-  <div class="totalrow"><span class="lbl">應收</span><span class="amt" id="total">$0</span></div>
+  <div class="totalrow"><span class="lbl">已收</span><span class="amt" id="total">$0</span></div>
+  <div class="ordertype" id="ordertype">
+    <span class="otlbl">訂單類型</span>
+    <button type="button" data-ot="現貨" class="on">現貨</button>
+    <button type="button" data-ot="預訂">預訂</button>
+  </div>
+  <div class="preorder hidden" id="preorder">
+    <div class="pofield"><label for="po_name">收件人姓名</label><input type="text" id="po_name" autocomplete="off"></div>
+    <div class="pofield"><label for="po_phone">收件人電話</label><input type="tel" id="po_phone" autocomplete="off"></div>
+    <div class="pofield"><label for="po_addr">收件人地址</label><textarea id="po_addr" rows="2"></textarea></div>
+    <div class="pofield"><label for="po_contact">聯絡方式</label><select id="po_contact"><option value="WhatsApp">WhatsApp</option><option value="IG">IG</option><option value="Threads">Threads</option></select></div>
+    <div class="pofield"><label for="po_contactid">聯絡資料</label><input type="text" id="po_contactid" autocomplete="off"></div>
+  </div>
   <div class="pay" id="pay">
     <button type="button" data-pay="Payme" class="on">Payme</button>
     <button type="button" data-pay="轉數快">轉數快</button>
@@ -289,6 +348,13 @@
       <p>Telegram bot token 同 chat ID 只會存喺呢部機嘅瀏覽器。</p>
     </div>
   </header>
+  <div class="field" id="darkfield">
+    <label id="darklbl">深色模式</label>
+    <div class="themetoggle" id="themetoggle" role="group" aria-labelledby="darklbl">
+      <button type="button" data-dark="0" class="on">淺色</button>
+      <button type="button" data-dark="1">深色</button>
+    </div>
+  </div>
   <div class="field">
     <label for="tgtoken">Bot token</label>
     <div class="row">
@@ -576,7 +642,25 @@ document.getElementById('pay').addEventListener('click', e => {
   if (b) setPay(b.dataset.pay);
 });
 
+let orderType = '現貨';
+const PREORDER_FIELDS = ['po_name','po_phone','po_addr','po_contactid'];
+function setOrderType(t){
+  orderType = t;
+  document.querySelectorAll('#ordertype button').forEach(b => b.classList.toggle('on', b.dataset.ot === t));
+  document.getElementById('preorder').classList.toggle('hidden', t !== '預訂');
+}
+function clearPreorder(){
+  PREORDER_FIELDS.forEach(id => document.getElementById(id).value = '');
+  document.getElementById('po_contact').value = 'WhatsApp';
+}
+document.getElementById('ordertype').addEventListener('click', e => {
+  const b = e.target.closest('button[data-ot]');
+  if (b) setOrderType(b.dataset.ot);
+});
+
 function resetOrder(){
+  setOrderType('現貨');
+  clearPreorder();
   ITEMS.forEach(i => qty[i.id] = 0);
   Object.keys(picks).forEach(id => picks[id] = []);
   document.getElementById('paid').value = '';
@@ -727,10 +811,11 @@ function orderText(total){
   const now = new Date();
   const time = now.toLocaleString('zh-HK', {hour12:false, timeZone:'Asia/Hong_Kong'});
   const rows = tgItemLines();
-  let msg = 'FAT Factory 市集收款\n' + time + '\n';
+  const pre = orderType === '預訂';
+  let msg = (pre ? 'FAT Factory 市集預訂' : 'FAT Factory 市集收款') + '\n' + time + '\n';
   if (rows.length) msg += rows.join('\n') + '\n';
   msg += '\n付款方式 ' + payMethod;
-  msg += '\n應收 $' + total;
+  msg += '\n已收 $' + total;
   if (payMethod === '現金' && paidRaw !== ''){
     const paid = Number(paidRaw);
     const diff = paid - total;
@@ -738,6 +823,15 @@ function orderText(total){
     msg += diff < 0 ? '\n唔夠，差 $' + (-diff) : '\n找續 $' + diff;
   }
   const note = document.getElementById('note').value.trim();
+  if (pre){
+    const v = id => document.getElementById(id).value.trim();
+    msg += '\n────────────';
+    msg += '\n收件人姓名：' + v('po_name');
+    msg += '\n收件人電話：' + v('po_phone');
+    msg += '\n收件人地址：' + v('po_addr');
+    msg += '\n聯絡方式：' + v('po_contact');
+    msg += '\n聯絡資料：' + v('po_contactid');
+  }
   if (note) msg += '\n備註：' + note;
   return msg;
 }
@@ -820,6 +914,22 @@ document.getElementById('tgtest').addEventListener('click', async () => {
     setStatus('setstatus', 'send 唔到，請檢查網絡。', 'bad');
   }
 });
+
+const DARK_KEY = 'ff_dark';
+function syncDarkButtons(){
+  const on = document.documentElement.classList.contains('dark');
+  document.querySelectorAll('#themetoggle button').forEach(b => b.classList.toggle('on', (b.dataset.dark === '1') === on));
+}
+function setDark(on){
+  document.documentElement.classList.toggle('dark', on);
+  try { localStorage.setItem(DARK_KEY, on ? '1' : '0'); } catch(e){}
+  syncDarkButtons();
+}
+document.getElementById('themetoggle').addEventListener('click', e => {
+  const b = e.target.closest('button[data-dark]');
+  if (b) setDark(b.dataset.dark === '1');
+});
+syncDarkButtons();
 
 calc();
 showDay();
