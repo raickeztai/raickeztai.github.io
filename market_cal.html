@@ -812,7 +812,13 @@ function orderText(total){
   const time = now.toLocaleString('zh-HK', {hour12:false, timeZone:'Asia/Hong_Kong'});
   const rows = tgItemLines();
   const pre = orderType === '預訂';
-  let msg = (pre ? 'FAT Factory 市集預訂' : 'FAT Factory 市集收款') + '\n' + time + '\n';
+  let msg = (pre ? 'FAT Factory 市集預訂' : 'FAT Factory 市集收款') + '\n';
+  if (pre){
+    const parts = {};
+    new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Hong_Kong', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit', hourCycle:'h23'}).formatToParts(now).forEach(p => parts[p.type] = p.value);
+    msg += '單號：P' + parts.year + parts.month + parts.day + parts.hour + parts.minute + parts.second + '\n';
+  }
+  msg += time + '\n';
   if (rows.length) msg += rows.join('\n') + '\n';
   msg += '\n付款方式 ' + payMethod;
   msg += '\n已收 $' + total;
