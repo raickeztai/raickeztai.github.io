@@ -46,6 +46,9 @@
     <textarea id="input" placeholder="喺呢度貼上「FAT Factory 市集預訂」訊息" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
     <div class="row">
       <button type="button" class="secondary" id="clearBtn">清除</button>
+      <button type="button" class="secondary" id="pasteBtn">貼上</button>
+    </div>
+    <div class="row">
       <button type="button" class="primary" id="convertBtn">轉換</button>
     </div>
     <p class="msg" id="hint"></p>
@@ -133,6 +136,30 @@
     }
   }
 
+  function pasteBlocked(){
+    input.focus();
+    try { input.setSelectionRange(input.value.length, input.value.length); } catch(e){}
+    setMsg(hint, '讀唔到剪貼簿，請長按上面輸入框，揀「貼上」。', 'err');
+  }
+
+  function pasteFromClipboard(){
+    if (navigator.clipboard && navigator.clipboard.readText && window.isSecureContext) {
+      navigator.clipboard.readText().then(function(text){
+        if (!text) {
+          setMsg(hint, '剪貼簿冇文字，請先複製預訂訊息。', 'err');
+          return;
+        }
+        input.value = text;
+        // Same as typing/pasting by hand: clear stale output.
+        input.dispatchEvent(new Event('input'));
+        setMsg(hint, '已貼上，請撳「轉換」。', 'ok');
+      }, function(){ pasteBlocked(); });
+    } else {
+      pasteBlocked();
+    }
+  }
+
+  document.getElementById('pasteBtn').addEventListener('click', pasteFromClipboard);
   document.getElementById('convertBtn').addEventListener('click', convert);
   document.getElementById('copyBtn').addEventListener('click', copy);
   document.getElementById('clearBtn').addEventListener('click', function(){
