@@ -72,19 +72,58 @@
   .daytotal{font-size:12px;color:var(--muted);text-align:right;margin-top:4px}
   .orig{font-size:12px;color:var(--muted);text-decoration:line-through;font-weight:500}
   .promo{font-size:11px;color:#fff;background:var(--accent2);border-radius:6px;padding:1px 5px;font-weight:700;vertical-align:middle}
+
+  header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .gear{border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
+  #settings{display:none;padding:8px 16px 24px}
+  #settings.open{display:block}
+  body.settings-open #calcpage{display:none}
+  .field{margin:14px 0}
+  .field label{display:block;font-size:14px;font-weight:700;margin-bottom:6px}
+  .field .row{display:flex;gap:8px}
+  .field input{flex:1;min-width:0;font-size:18px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+  .field .eye{border:1px solid var(--line);background:#faf6ef;border-radius:10px;padding:0 12px;font-size:14px;font-weight:700}
+  .hint{font-size:12px;color:var(--muted);margin-top:4px}
+  .setactions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+  .setactions button{flex:1;min-width:120px;padding:12px;border-radius:12px;border:none;font-size:16px;font-weight:700;cursor:pointer}
+  .setactions .save{background:var(--accent2);color:#fff}
+  .setactions .back{background:#eee3d2}
+  .setactions .test{background:#fff;border:1px solid var(--line)}
+  #setstatus,#sendstatus{font-size:13px;margin-top:10px;min-height:18px}
+  #setstatus.ok,#sendstatus.ok{color:var(--accent2)}
+  #setstatus.bad,#sendstatus.bad{color:var(--xmas)}
+  #sendstatus{text-align:right}
+
+  .pay{display:flex;gap:8px;margin-top:8px}
+  .pay button{flex:1;padding:10px 6px;border-radius:12px;border:2px solid var(--line);background:#faf6ef;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer}
+  .pay button.on{border-color:var(--accent);background:#fff1ec;color:var(--accent)}
+  .cash.hidden{display:none}
+
+  .picks{display:flex;flex-wrap:wrap;gap:4px}
+  .picks:empty{display:none}
+  .pick{border:1px solid var(--line);background:#faf6ef;border-radius:999px;padding:3px 8px;font-size:12px;font-weight:600}
+  .overlay{display:none;position:fixed;inset:0;background:rgba(43,33,24,.45);z-index:30;align-items:flex-end;justify-content:center}
+  .overlay.open{display:flex}
+  .sheet{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));max-height:86vh;overflow:auto}
+  .sheet h3{margin:0 0 4px;font-size:18px}
+  .sheet p{margin:0 0 12px;color:var(--muted);font-size:13px}
+  .signgrid{display:flex;flex-wrap:wrap;gap:8px;max-height:58vh;overflow:auto;-webkit-overflow-scrolling:touch}
+  .signgrid button{border:1.5px solid #ddd;background:#fff;border-radius:999px;padding:10px 14px;font-size:16px;font-weight:600;cursor:pointer}
+  .signgrid button:active{background:#f3eee6}
+  .sheet .cancel{margin-top:14px;width:100%;padding:12px;border:none;border-radius:12px;background:#eee3d2;font-size:16px;font-weight:700}
+  .line .subs{display:block;color:var(--muted);font-size:12px;margin-top:1px}
 </style>
 </head>
 <body>
+<div id="calcpage">
 <header>
-  <h1>FAT Factory 市集收錢計算機</h1>
-  <p>撳 ＋／－ 揀數量，下面自動計總數同找續。</p>
+  <div>
+    <h1>FAT Factory 市集收錢計算機</h1>
+    <p>撳 ＋／－ 揀數量，下面自動計總數同找續。</p>
+  </div>
+  <button type="button" class="gear" id="openset">設定</button>
 </header>
 
-<div class="rules">
-  <div>• <b>新客</b>買「單買主體」＋「聖誕組合包」：收 <b>$102</b>（唔係 $60 + $63 = $123）</div>
-  <div>• 聖誕組合包<b>唔包主體</b></div>
-  <div>• 聖誕樹款四日都係 <b>$108</b>，唔好中途減價</div>
-</div>
 
 <section>
   <h2>平時款</h2>
@@ -94,6 +133,7 @@
       <div class="name">完整套裝（木牌）</div>
       
       <div class="price">$102</div>
+      <div class="picks" id="picks_set_wood"></div>
       <div class="qty">
         <button type="button" aria-label="減" data-id="set_wood" data-d="-1">−</button>
         <span class="n zero" id="n_set_wood">0</span>
@@ -105,6 +145,7 @@
       <div class="name">完整套裝（香港街道牌版）</div>
       
       <div class="price">$111</div>
+      <div class="picks" id="picks_set_street"></div>
       <div class="qty">
         <button type="button" aria-label="減" data-id="set_street" data-d="-1">−</button>
         <span class="n zero" id="n_set_street">0</span>
@@ -116,6 +157,7 @@
       <div class="name">單買主體</div>
       
       <div class="price">$60</div>
+      <div class="picks" id="picks_body"></div>
       <div class="qty">
         <button type="button" aria-label="減" data-id="body" data-d="-1">−</button>
         <span class="n zero" id="n_body">0</span>
@@ -127,6 +169,7 @@
       <div class="name">木牌</div>
       
       <div class="price">$30 <span class="orig">原價 $34</span> <span class="promo">市集優惠</span></div>
+      <div class="picks" id="picks_wood"></div>
       <div class="qty">
         <button type="button" aria-label="減" data-id="wood" data-d="-1">−</button>
         <span class="n zero" id="n_wood">0</span>
@@ -138,6 +181,7 @@
       <div class="name">香港街道牌</div>
       
       <div class="price">$34 <span class="orig">原價 $43</span> <span class="promo">市集優惠</span></div>
+      <div class="picks" id="picks_street"></div>
       <div class="qty">
         <button type="button" aria-label="減" data-id="street" data-d="-1">−</button>
         <span class="n zero" id="n_street">0</span>
@@ -149,32 +193,22 @@
       <div class="name">單個配件</div>
       
       <div class="price">$34 <span class="orig">原價 $39</span> <span class="promo">市集優惠</span></div>
+      <div class="picks" id="picks_acc"></div>
       <div class="qty">
         <button type="button" aria-label="減" data-id="acc" data-d="-1">−</button>
         <span class="n zero" id="n_acc">0</span>
         <button type="button" aria-label="加" data-id="acc" data-d="1">＋</button>
       </div>
     </div>
-    <div class="item" id="card_wood_acc">
-      <div class="badge" id="b_wood_acc"></div>
-      <div class="name">木牌 + 配件組合包</div>
+    <div class="item" id="card_custom">
+      <div class="badge" id="b_custom"></div>
+      <div class="name">訂製費</div>
       
-      <div class="price">$63</div>
+      <div class="price">$20</div>
       <div class="qty">
-        <button type="button" aria-label="減" data-id="wood_acc" data-d="-1">−</button>
-        <span class="n zero" id="n_wood_acc">0</span>
-        <button type="button" aria-label="加" data-id="wood_acc" data-d="1">＋</button>
-      </div>
-    </div>
-    <div class="item" id="card_street_acc">
-      <div class="badge" id="b_street_acc"></div>
-      <div class="name">香港街道牌 + 配件組合包</div>
-      
-      <div class="price">$71</div>
-      <div class="qty">
-        <button type="button" aria-label="減" data-id="street_acc" data-d="-1">−</button>
-        <span class="n zero" id="n_street_acc">0</span>
-        <button type="button" aria-label="加" data-id="street_acc" data-d="1">＋</button>
+        <button type="button" aria-label="減" data-id="custom" data-d="-1">−</button>
+        <span class="n zero" id="n_custom">0</span>
+        <button type="button" aria-label="加" data-id="custom" data-d="1">＋</button>
       </div>
     </div>
   </div>
@@ -186,7 +220,6 @@
     <div class="item xmas" id="card_xmas_pack">
       <div class="badge" id="b_xmas_pack"></div>
       <div class="name">聖誕組合包（聖誕樹 + 聖誕襪）</div>
-      <span class="tag">唔包主體</span>
       <div class="price">$63</div>
       <div class="qty">
         <button type="button" aria-label="減" data-id="xmas_pack" data-d="-1">−</button>
@@ -197,7 +230,6 @@
     <div class="item xmas" id="card_xmas_tree">
       <div class="badge" id="b_xmas_tree"></div>
       <div class="name">聖誕樹款（八哥、法鬥、灰貓）</div>
-      <div class="sub">四日都係 $108</div>
       <div class="price">$108</div>
       <div class="qty">
         <button type="button" aria-label="減" data-id="xmas_tree" data-d="-1">−</button>
@@ -213,11 +245,17 @@
 <div class="bar">
   <div class="lines" id="lines"></div>
   <div class="totalrow"><span class="lbl">應收</span><span class="amt" id="total">$0</span></div>
-  <label class="newcust"><input type="checkbox" id="newcust" checked> 新客（主體＋聖誕組合包自動用 $102）</label>
-  <div class="cash">
+  <div class="pay" id="pay">
+    <button type="button" data-pay="Payme" class="on">Payme</button>
+    <button type="button" data-pay="轉數快">轉數快</button>
+    <button type="button" data-pay="現金">現金</button>
+  </div>
+  <div class="cash hidden" id="cashbox">
     <label for="paid">收現金</label>
     <input type="number" inputmode="decimal" id="paid" placeholder="$">
     <div class="quick">
+      <button data-cash="10">$10</button>
+      <button data-cash="20">$20</button>
       <button data-cash="50">$50</button>
       <button data-cash="100">$100</button>
       <button data-cash="500">$500</button>
@@ -229,6 +267,50 @@
     <button class="done" id="done">完成呢單（記入今日）</button>
   </div>
   <div class="daytotal" id="daytotal"></div>
+  <div id="sendstatus"></div>
+</div>
+
+</div>
+
+<div id="settings">
+  <header>
+    <div>
+      <h1>設定</h1>
+      <p>Telegram bot token 同 chat ID 只會存喺呢部機嘅瀏覽器。</p>
+    </div>
+  </header>
+  <div class="field">
+    <label for="tgtoken">Bot token</label>
+    <div class="row">
+      <input id="tgtoken" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="輸入 bot token">
+      <button type="button" class="eye" data-eye="tgtoken">顯示</button>
+    </div>
+  </div>
+  <div class="field">
+    <label for="tgchat">Chat ID</label>
+    <div class="row">
+      <input id="tgchat" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="輸入 chat ID">
+      <button type="button" class="eye" data-eye="tgchat">顯示</button>
+    </div>
+    <div class="hint">先同個 bot 撳 Start，先至收得到訊息。</div>
+  </div>
+  <div class="setactions">
+    <button type="button" class="back" id="closeset">返回</button>
+    <button type="button" class="test" id="tgtest">傳送測試訊息</button>
+    <button type="button" class="save" id="tgsave">儲存</button>
+  </div>
+  <div id="setstatus"></div>
+</div>
+
+
+
+<div class="overlay" id="signpick">
+  <div class="sheet">
+    <h3 id="signpick_title">揀牌子</h3>
+    <p id="signpick_sub"></p>
+    <div class="signgrid" id="signgrid"></div>
+    <button type="button" class="cancel" id="signcancel">取消</button>
+  </div>
 </div>
 
 <script>
@@ -239,10 +321,9 @@ const ITEMS = [
   {id:'wood',       g:'regular', name:'木牌', price:30, orig:34},
   {id:'street',     g:'regular', name:'香港街道牌', price:34, orig:43},
   {id:'acc',        g:'regular', name:'單個配件', price:34, orig:39},
-  {id:'wood_acc',   g:'regular', name:'木牌 + 配件組合包', price:63},
-  {id:'street_acc', g:'regular', name:'香港街道牌 + 配件組合包', price:71},
-  {id:'xmas_pack',  g:'xmas', name:'聖誕組合包（聖誕樹 + 聖誕襪）', price:63, tag:'唔包主體'},
-  {id:'xmas_tree',  g:'xmas', name:'聖誕樹款（八哥、法鬥、灰貓）', price:108, sub:'四日都係 $108'},
+  {id:'custom',     g:'regular', name:'訂製費', price:20},
+  {id:'xmas_pack',  g:'xmas', name:'聖誕組合包（聖誕樹 + 聖誕襪）', price:63},
+  {id:'xmas_tree',  g:'xmas', name:'聖誕樹款（八哥、法鬥、灰貓）', price:108},
 ];
 const DEAL_PRICE = 102; // 新客：單買主體 + 聖誕組合包
 const qty = {};
@@ -268,13 +349,137 @@ function renderItems(){
   });
 }
 
+
+const WOOD_SIGNS = ['放假','下班','收工','放飯','開飯','好眼瞓','去廁所','半日假','工作中','會議中','忙碌中','出差中','加油','專注中','請勿打擾','幫緊你','我好瞓','上廁所','訂製'];
+const STREET_SIGNS = WOOD_SIGNS.map(name => name + '（香港街道版）');
+const SIGN_ITEMS = {
+  set_wood: WOOD_SIGNS,
+  wood: WOOD_SIGNS,
+  set_street: STREET_SIGNS,
+  street: STREET_SIGNS
+};
+const BODIES = ['001 灰咪','002 吉娃娃','003 橘柴','004 橘咪','005 薩摩耶','006 黑白貓','007 水獺','008 英短貓','009 法鬥','010 八哥','011 黑咪','012 黑法鬥','013 黑柴'];
+const ACCESSORIES = ['行李箱','公事包','午餐袋','枕頭','廁紙','水杯','寵物碗'];
+const SET_ITEMS = {set_wood:true, set_street:true};
+const picks = {set_wood:[], set_street:[], wood:[], street:[], acc:[], body:[]};
+let pickingId = null;
+let pickStep = 'sign';
+let pendingSign = '';
+let pendingBody = '';
+
+function needsChoice(id){
+  return !!SIGN_ITEMS[id] || id === 'acc' || id === 'body';
+}
+
+function signSummary(id){
+  return summaryOf(picks[id] || []);
+}
+function summaryOf(list){
+  const counts = {};
+  const order = [];
+  list.forEach(name => {
+    if (!counts[name]){ counts[name]=0; order.push(name); }
+    counts[name]++;
+  });
+  return order.map(name => counts[name] > 1 ? name + ' × ' + counts[name] : name).join('、');
+}
+function renderPicks(){
+  Object.keys(picks).forEach(id => {
+    const box = document.getElementById('picks_' + id);
+    if (!box) return;
+    const counts = {};
+    const order = [];
+    picks[id].forEach(name => {
+      if (!counts[name]){ counts[name]=0; order.push(name); }
+      counts[name]++;
+    });
+    box.innerHTML = order.map(name => `<button type="button" class="pick" data-unpick="${id}" data-sign="${name}">${name}${counts[name]>1?' × '+counts[name]:''} ×</button>`).join('');
+  });
+}
+function fillPicker(title, options){
+  const item = ITEMS.find(i => i.id === pickingId);
+  document.getElementById('signpick_title').textContent = title;
+  document.getElementById('signpick_sub').textContent = item ? item.name : '';
+  document.getElementById('signgrid').innerHTML = options.map(name => `<button type="button" data-sign="${name}">${name}</button>`).join('');
+  document.getElementById('signpick').classList.add('open');
+}
+function openSignPick(id){
+  pickingId = id;
+  pendingSign = '';
+  pendingBody = '';
+  if (id === 'body'){
+    pickStep = 'bodyonly';
+    fillPicker('揀主體', BODIES);
+    return;
+  }
+  if (id === 'acc'){
+    pickStep = 'acc';
+    fillPicker('揀配件', ACCESSORIES);
+    return;
+  }
+  if (SET_ITEMS[id]){
+    pickStep = 'body';
+    fillPicker('揀主體', BODIES);
+    return;
+  }
+  pickStep = 'sign';
+  fillPicker('揀牌子', SIGN_ITEMS[id]);
+}
+function closeSignPick(){
+  pickingId = null;
+  pendingSign = '';
+  pendingBody = '';
+  pickStep = 'sign';
+  document.getElementById('signpick').classList.remove('open');
+}
+document.getElementById('signcancel').addEventListener('click', closeSignPick);
+document.getElementById('signpick').addEventListener('click', e => {
+  if (e.target.id === 'signpick') closeSignPick();
+  const b = e.target.closest('#signgrid button[data-sign]');
+  if (b && pickingId){
+    const choice = b.dataset.sign;
+    const itemName = (ITEMS.find(i => i.id === pickingId) || {}).name || '';
+    if (pickStep === 'body' && SET_ITEMS[pickingId]){
+      pendingBody = choice;
+      pickStep = 'sign';
+      fillPicker('揀牌子', SIGN_ITEMS[pickingId]);
+      document.getElementById('signpick_sub').textContent = itemName + ' · ' + pendingBody;
+      return;
+    }
+    if (pickStep === 'sign' && SET_ITEMS[pickingId]){
+      pendingSign = choice;
+      pickStep = 'acc';
+      fillPicker('揀配件', ACCESSORIES);
+      document.getElementById('signpick_sub').textContent = itemName + ' · ' + pendingBody + ' · ' + pendingSign;
+      return;
+    }
+    const label = (pickStep === 'acc' && pendingSign) ? (pendingBody ? pendingBody + ' · ' : '') + pendingSign + ' · ' + choice : choice;
+    picks[pickingId].push(label);
+    qty[pickingId] = picks[pickingId].length;
+    closeSignPick();
+    calc();
+  }
+});
+document.addEventListener('click', e => {
+  const chip = e.target.closest('button[data-unpick]');
+  if (!chip) return;
+  const id = chip.dataset.unpick;
+  const name = chip.dataset.sign;
+  const idx = picks[id].lastIndexOf(name);
+  if (idx >= 0) picks[id].splice(idx, 1);
+  qty[id] = picks[id].length;
+  calc();
+});
+
 function money(n){ return '$' + n; }
 
 function calc(){
   const lines = [];
   let total = 0;
-  const isNew = document.getElementById('newcust').checked;
-  const deals = isNew ? Math.min(qty.body, qty.xmas_pack) : 0;
+  const deals = Math.min(qty.body, qty.xmas_pack);
+  // 配對用最早揀嘅主體：前面 deals 個入優惠，其餘照 $60 計
+  const pairedBodies = summaryOf(picks.body.slice(0, deals));
+  const restBodies = summaryOf(picks.body.slice(deals));
 
   ITEMS.forEach(it => {
     let q = qty[it.id];
@@ -284,13 +489,14 @@ function calc(){
     if (charged > 0){
       const amt = charged * it.price;
       total += amt;
-      lines.push(`<div class="line"><span>${it.name}${it.tag ? '（' + it.tag + '）' : ''} × ${charged}</span><span>${money(amt)}</span></div>`);
+      const signs = it.id === 'body' ? restBodies : (needsChoice(it.id) ? signSummary(it.id) : '');
+      lines.push(`<div class="line"><span>${it.name} × ${charged}${signs ? `<span class="subs">${signs}</span>` : ''}</span><span>${money(amt)}</span></div>`);
     }
   });
   if (deals){
     const amt = deals * DEAL_PRICE;
     total += amt;
-    lines.push(`<div class="line deal"><span>新客優惠：主體 + 聖誕組合包 × ${deals}（每套 $102）</span><span>${money(amt)}</span></div>`);
+    lines.push(`<div class="line deal"><span>主體 + 聖誕組合包 × ${deals}（每套 $102）${pairedBodies ? `<span class="subs">${pairedBodies}</span>` : ''}</span><span>${money(amt)}</span></div>`);
     lines.push(`<div class="line note"><span>已取代 $60 + $63 = $123，每套慳 $21</span><span></span></div>`);
   }
   document.getElementById('lines').innerHTML = lines.join('');
@@ -302,6 +508,7 @@ function calc(){
     document.getElementById('b_' + it.id).textContent = qty[it.id];
     document.getElementById('card_' + it.id).classList.toggle('active', qty[it.id] > 0);
   });
+  renderPicks();
   updateChange(total);
   return total;
 }
@@ -320,19 +527,41 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button[data-id]');
   if (b){
     const id = b.dataset.id;
-    qty[id] = Math.max(0, qty[id] + Number(b.dataset.d));
+    const d = Number(b.dataset.d);
+    if (needsChoice(id)){
+      if (d > 0){ openSignPick(id); return; }
+      picks[id].pop();
+      qty[id] = picks[id].length;
+      calc();
+      return;
+    }
+    qty[id] = Math.max(0, qty[id] + d);
     calc();
   }
   const c = e.target.closest('button[data-cash]');
   if (c){ document.getElementById('paid').value = c.dataset.cash; calc(); }
 });
 document.getElementById('paid').addEventListener('input', () => calc());
-document.getElementById('newcust').addEventListener('change', () => calc());
+
+
+let payMethod = 'Payme';
+function setPay(method){
+  payMethod = method;
+  document.querySelectorAll('#pay button').forEach(b => b.classList.toggle('on', b.dataset.pay === method));
+  document.getElementById('cashbox').classList.toggle('hidden', method !== '現金');
+  if (method !== '現金') document.getElementById('paid').value = '';
+  calc();
+}
+document.getElementById('pay').addEventListener('click', e => {
+  const b = e.target.closest('button[data-pay]');
+  if (b) setPay(b.dataset.pay);
+});
 
 function resetOrder(){
   ITEMS.forEach(i => qty[i.id] = 0);
+  Object.keys(picks).forEach(id => picks[id] = []);
   document.getElementById('paid').value = '';
-  calc();
+  setPay('Payme');
 }
 document.getElementById('clear').addEventListener('click', resetOrder);
 
@@ -345,16 +574,225 @@ function showDay(){
 document.getElementById('done').addEventListener('click', () => {
   const total = calc();
   if (total <= 0) return;
+  const text = orderText(total);
   let d = {count:0, sum:0};
   try { d = JSON.parse(localStorage.getItem(DAY_KEY)) || d; } catch(e){}
   d.count += 1; d.sum += total;
   try { localStorage.setItem(DAY_KEY, JSON.stringify(d)); } catch(e){}
   showDay();
   resetOrder();
+  sendOrder(text);
+});
+
+
+const TG_TOKEN_KEY = 'ff_tg_token';
+const TG_CHAT_KEY = 'ff_tg_chat';
+const TG_PENDING_KEY = 'ff_tg_pending';
+
+function tgGet(key){
+  try { return localStorage.getItem(key) || ''; } catch(e){ return ''; }
+}
+function tgSet(key, val){
+  localStorage.setItem(key, val);
+}
+function setStatus(id, text, kind){
+  const el = document.getElementById(id);
+  el.textContent = text || '';
+  el.className = kind || '';
+}
+function openSettings(){
+  document.getElementById('tgtoken').value = tgGet(TG_TOKEN_KEY);
+  document.getElementById('tgchat').value = tgGet(TG_CHAT_KEY);
+  document.getElementById('tgtoken').type = 'password';
+  document.getElementById('tgchat').type = 'password';
+  document.querySelectorAll('.eye').forEach(b => b.textContent = '顯示');
+  document.body.classList.add('settings-open');
+  document.getElementById('settings').classList.add('open');
+  const saved = tgGet(TG_TOKEN_KEY) && tgGet(TG_CHAT_KEY);
+  setStatus('setstatus', saved ? '已儲存 token 同 chat ID。' : '未儲存。', saved ? 'ok' : '');
+}
+function closeSettings(){
+  document.body.classList.remove('settings-open');
+  document.getElementById('settings').classList.remove('open');
+}
+document.getElementById('openset').addEventListener('click', openSettings);
+document.getElementById('closeset').addEventListener('click', closeSettings);
+document.querySelectorAll('.eye').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const input = document.getElementById(btn.dataset.eye);
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    btn.textContent = show ? '隱藏' : '顯示';
+  });
+});
+document.getElementById('tgsave').addEventListener('click', () => {
+  const token = document.getElementById('tgtoken').value.trim();
+  const chat = document.getElementById('tgchat').value.trim();
+  if (!token || !chat){
+    setStatus('setstatus', '請填 bot token 同 chat ID。', 'bad');
+    return;
+  }
+  try {
+    tgSet(TG_TOKEN_KEY, token);
+    tgSet(TG_CHAT_KEY, chat);
+    document.getElementById('tgtoken').type = 'password';
+    document.getElementById('tgchat').type = 'password';
+    setStatus('setstatus', '已儲存喺呢部機。', 'ok');
+  } catch(e){
+    setStatus('setstatus', '儲存唔到，請檢查瀏覽器有冇封鎖儲存。', 'bad');
+  }
+});
+
+function tgGroups(list){
+  const counts = {};
+  const order = [];
+  list.forEach(name => {
+    if (!counts[name]){ counts[name]=0; order.push(name); }
+    counts[name]++;
+  });
+  return order.map(name => ({name, n: counts[name]}));
+}
+function tgSetChoices(label, street){
+  const parts = String(label).split(' · ');
+  if (parts.length < 3) return parts.join(' + ');
+  const body = parts[0];
+  let sign = parts[1];
+  const acc = parts.slice(2).join(' · ');
+  if (street) sign = sign.replace(/（香港街道版）$/, '');
+  return body + ' + ' + acc + ' + ' + sign;
+}
+function tgRow(name, choices, open, close, n, amount){
+  return name + (choices ? open + choices + close : '') + ' ×' + n + ' = $' + amount;
+}
+function tgItemLines(){
+  const rows = [];
+  const deals = Math.min(qty.body, qty.xmas_pack);
+  ITEMS.forEach(it => {
+    const q = qty[it.id];
+    if (!q) return;
+    let charged = q;
+    if (deals && (it.id === 'body' || it.id === 'xmas_pack')) charged = q - deals;
+    if (charged <= 0) return;
+    const id = it.id;
+    if (id === 'set_wood'){
+      tgGroups(picks.set_wood).forEach(g => rows.push(tgRow('完整套裝', tgSetChoices(g.name, false), '(', ')', g.n, it.price * g.n)));
+    } else if (id === 'set_street'){
+      tgGroups(picks.set_street).forEach(g => rows.push(tgRow('香港街道牌版完整套裝', tgSetChoices(g.name, true), '（', '）', g.n, it.price * g.n)));
+    } else if (id === 'body'){
+      tgGroups(picks.body.slice(deals)).forEach(g => rows.push(tgRow('單買主體', g.name, '(', ')', g.n, it.price * g.n)));
+    } else if (id === 'wood' || id === 'street'){
+      rows.push(tgRow('單個牌子', it.name, '(', ')', charged, it.price * charged));
+    } else if (id === 'acc'){
+      tgGroups(picks.acc).forEach(g => rows.push(tgRow('單個配件', g.name, '(', ')', g.n, it.price * g.n)));
+    } else {
+      rows.push(tgRow(it.name, '', '', '', charged, it.price * charged));
+    }
+  });
+  if (deals){
+    tgGroups(picks.body.slice(0, deals)).forEach(g => rows.push(tgRow('主體 + 聖誕組合包', g.name, '(', ')', g.n, DEAL_PRICE * g.n)));
+  }
+  return rows;
+}
+function orderText(total){
+  const paidRaw = document.getElementById('paid').value;
+  const now = new Date();
+  const time = now.toLocaleString('zh-HK', {hour12:false, timeZone:'Asia/Hong_Kong'});
+  const rows = tgItemLines();
+  let msg = 'FAT Factory 市集收款\n' + time + '\n';
+  if (rows.length) msg += rows.join('\n') + '\n';
+  msg += '\n付款方式 ' + payMethod;
+  msg += '\n應收 $' + total;
+  if (payMethod === '現金' && paidRaw !== ''){
+    const paid = Number(paidRaw);
+    const diff = paid - total;
+    msg += '\n收現金 $' + paid;
+    msg += diff < 0 ? '\n唔夠，差 $' + (-diff) : '\n找續 $' + diff;
+  }
+  return msg;
+}
+
+function pendingLoad(){
+  try { return JSON.parse(localStorage.getItem(TG_PENDING_KEY)) || []; } catch(e){ return []; }
+}
+function pendingSave(list){
+  try { localStorage.setItem(TG_PENDING_KEY, JSON.stringify(list)); } catch(e){}
+}
+
+async function tgSend(text){
+  const token = tgGet(TG_TOKEN_KEY);
+  const chat = tgGet(TG_CHAT_KEY);
+  if (!token || !chat) return {ok:false, reason:'unset'};
+  const url = 'https://api.telegram.org/bot' + token + '/sendMessage';
+  const res = await fetch(url, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({chat_id: chat, text: text})
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.ok) return {ok:false, reason:'fail'};
+  return {ok:true};
+}
+
+async function flushPending(){
+  const list = pendingLoad();
+  if (!list.length) return;
+  const left = [];
+  for (const text of list){
+    try {
+      const r = await tgSend(text);
+      if (!r.ok) left.push(text);
+    } catch(e){
+      left.push(text);
+    }
+  }
+  pendingSave(left);
+}
+
+async function sendOrder(text){
+  setStatus('sendstatus', '傳送緊 Telegram…', '');
+  try {
+    await flushPending();
+    const r = await tgSend(text);
+    if (r.ok){
+      setStatus('sendstatus', '已 send 去 Telegram。', 'ok');
+      return;
+    }
+    if (r.reason === 'unset'){
+      setStatus('sendstatus', '未設定 Telegram，呢單只記咗喺今日累計。', 'bad');
+      return;
+    }
+    throw new Error('fail');
+  } catch(e){
+    const list = pendingLoad();
+    list.push(text);
+    pendingSave(list);
+    setStatus('sendstatus', 'Telegram 未 send 到，已留低，下次完成會再試。', 'bad');
+  }
+}
+
+document.getElementById('tgtest').addEventListener('click', async () => {
+  const token = document.getElementById('tgtoken').value.trim();
+  const chat = document.getElementById('tgchat').value.trim();
+  if (!token || !chat){
+    setStatus('setstatus', '請先填 bot token 同 chat ID。', 'bad');
+    return;
+  }
+  try {
+    tgSet(TG_TOKEN_KEY, token);
+    tgSet(TG_CHAT_KEY, chat);
+  } catch(e){}
+  setStatus('setstatus', '傳送緊測試訊息…', '');
+  try {
+    const r = await tgSend('FAT Factory 市集計算機：測試訊息');
+    setStatus('setstatus', r.ok ? '測試訊息已 send 去 Telegram。' : 'send 唔到，請檢查 token 同 chat ID，同埋有冇先撳 Start。', r.ok ? 'ok' : 'bad');
+  } catch(e){
+    setStatus('setstatus', 'send 唔到，請檢查網絡。', 'bad');
+  }
 });
 
 calc();
 showDay();
+flushPending();
 </script>
 </body>
 </html>
