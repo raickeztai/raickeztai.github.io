@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FAT Factory 預訂客人訊息</title>
+<style>
+  :root{--bg:#f6f1e7; --card:#ffffff; --ink:#2b2118; --muted:#7a6a5a;
+    --accent:#d9482b; --accent2:#2f7d5a; --line:#e6dccb;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Noto Sans HK","Helvetica Neue",Arial,sans-serif;}
+  .wrap{max-width:640px;margin:0 auto;padding:16px 12px 32px;}
+  header{padding:6px 4px 12px;}
+  header h1{margin:0;font-size:22px;}
+  header p{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.5;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px;}
+  label{display:block;font-weight:700;margin-bottom:8px;font-size:15px;}
+  textarea{display:block;width:100%;box-sizing:border-box;min-height:260px;resize:vertical;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"PingFang HK","Noto Sans HK",monospace;
+    font-size:15px;line-height:1.55;color:var(--ink);background:#faf6ef;
+    border:1px solid var(--line);border-radius:10px;padding:10px;white-space:pre;}
+  textarea::placeholder{color:#a8987f;}
+  textarea:focus{outline:2px solid var(--accent);outline-offset:1px;}
+  #output{background:#f3f8f4;}
+  .row{display:flex;gap:8px;margin-top:10px;}
+  button{flex:1;padding:13px 10px;border:none;border-radius:12px;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit;}
+  .primary{background:var(--accent);color:#fff;}
+  .secondary{background:#eee3d2;color:var(--ink);}
+  .green{background:var(--accent2);color:#fff;}
+  .msg{margin:10px 0 0;font-size:14px;line-height:1.5;min-height:0;}
+  .msg.ok{color:var(--accent2);font-weight:700;}
+  .msg.err{color:var(--accent);font-weight:700;}
+  .msg.warn{color:#8a5a00;background:#fffbe9;border:1px dashed #e2c96a;border-radius:10px;padding:8px 10px;}
+  .hide{display:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>FAT Factory 預訂客人訊息</h1>
+    <p>將 Telegram 嘅預訂訊息貼入下面，撳「轉換」，就會變成可以直接 send 俾客人嘅訊息。</p>
+  </header>
+
+  <section class="card">
+    <label for="input">貼上預訂訊息</label>
+    <textarea id="input" placeholder="喺呢度貼上「FAT Factory 市集預訂」訊息" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+    <div class="row">
+      <button type="button" class="secondary" id="clearBtn">清除</button>
+      <button type="button" class="primary" id="convertBtn">轉換</button>
+    </div>
+    <p class="msg" id="hint"></p>
+  </section>
+
+  <section class="card">
+    <label for="output">客人訊息</label>
+    <p class="msg warn hide" id="warn" style="margin:0 0 8px">⚠️ 貼上嘅內容冇「FAT Factory 市集預訂」，可能唔係預訂訊息，請檢查一下。</p>
+    <textarea id="output" readonly placeholder="轉換後嘅訊息會喺呢度顯示" spellcheck="false"></textarea>
+    <div class="row">
+      <button type="button" class="green" id="copyBtn">複製</button>
+    </div>
+    <p class="msg" id="copyMsg"></p>
+  </section>
+</div>
+
+<script>
+(function(){
+  var GREETING = 'Hello，呢度係 FAT Factory，多謝你喺市集預訂 🥰';
+  var FOOTER = '此為訂製商品，預計約 14 個工作天內發貨。\n請保留此訊息作取貨／郵寄憑據。';
+  var MARK = 'FAT Factory 市集預訂';
+
+  var input = document.getElementById('input');
+  var output = document.getElementById('output');
+  var hint = document.getElementById('hint');
+  var warn = document.getElementById('warn');
+  var copyMsg = document.getElementById('copyMsg');
+
+  function setMsg(el, text, cls){
+    el.textContent = text || '';
+    el.className = 'msg' + (cls ? ' ' + cls : '');
+  }
+
+  // Only remove leading/trailing blank lines and whitespace at the very start/end.
+  function cleanPaste(s){
+    s = String(s || '').replace(/\r\n?/g, '\n');
+    return s.replace(/^[ \t\n]+/, '').replace(/[ \t\n]+$/, '');
+  }
+
+  function convert(){
+    var body = cleanPaste(input.value);
+    setMsg(copyMsg, '');
+    if (!body) {
+      output.value = '';
+      warn.classList.add('hide');
+      setMsg(hint, '請先貼上預訂訊息，再撳「轉換」。', 'err');
+      return '';
+    }
+    var result = GREETING + '\n' + body + '\n\n' + FOOTER;
+    output.value = result;
+    setMsg(hint, '');
+    if (body.indexOf(MARK) === -1) warn.classList.remove('hide'); else warn.classList.add('hide');
+    return result;
+  }
+
+  function selectOutput(){
+    output.focus();
+    output.select();
+    try { output.setSelectionRange(0, output.value.length); } catch(e){}
+  }
+
+  function fallbackCopy(){
+    var ok = false;
+    selectOutput();
+    try { ok = document.execCommand('copy'); } catch(e){ ok = false; }
+    if (ok) {
+      setMsg(copyMsg, '已複製 ✅', 'ok');
+    } else {
+      selectOutput();
+      setMsg(copyMsg, '自動複製唔成功，已經幫你揀晒成段訊息，請長按揀「拷貝」／「Copy」。', 'err');
+    }
+  }
+
+  function copy(){
+    if (!output.value) {
+      setMsg(copyMsg, '未有訊息可以複製，請先貼上預訂訊息再撳「轉換」。', 'err');
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+      navigator.clipboard.writeText(output.value).then(function(){
+        setMsg(copyMsg, '已複製 ✅', 'ok');
+      }, function(){ fallbackCopy(); });
+    } else {
+      fallbackCopy();
+    }
+  }
+
+  document.getElementById('convertBtn').addEventListener('click', convert);
+  document.getElementById('copyBtn').addEventListener('click', copy);
+  document.getElementById('clearBtn').addEventListener('click', function(){
+    input.value = ''; output.value = '';
+    warn.classList.add('hide');
+    setMsg(hint, ''); setMsg(copyMsg, '');
+    input.focus();
+  });
+  input.addEventListener('input', function(){
+    // Pasted text changed: clear stale output so an old message isn't copied by mistake.
+    if (output.value) { output.value = ''; warn.classList.add('hide'); setMsg(copyMsg, ''); }
+  });
+})();
+</script>
+</body>
+</html>
