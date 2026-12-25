@@ -128,6 +128,8 @@
   .signgrid{display:flex;flex-wrap:wrap;gap:8px;max-height:58vh;overflow:auto;-webkit-overflow-scrolling:touch}
   .signgrid button{border:1.5px solid #ddd;background:#fff;border-radius:999px;padding:10px 14px;font-size:16px;font-weight:600;cursor:pointer}
   .signgrid button:active{background:#f3eee6}
+  .signgrid button .modeprice{color:var(--accent);font-weight:800}
+  .signgrid button .modenote{font-size:12px;color:var(--muted);font-weight:600}
   .sheet .cancel{margin-top:14px;width:100%;padding:12px;border:none;border-radius:12px;background:#eee3d2;font-size:16px;font-weight:700}
   .line .subs{display:block;color:var(--muted);font-size:12px;margin-top:1px}
 
@@ -228,18 +230,6 @@
         <button type="button" aria-label="加" data-id="wood" data-d="1">＋</button>
       </div>
     </div>
-    <div class="item" id="card_wood_orig">
-      <div class="badge" id="b_wood_orig"></div>
-      <div class="name">單個牌子(木牌) 原價</div>
-      
-      <div class="price">$34</div>
-      <div class="picks" id="picks_wood_orig"></div>
-      <div class="qty">
-        <button type="button" aria-label="減" data-id="wood_orig" data-d="-1">−</button>
-        <span class="n zero" id="n_wood_orig">0</span>
-        <button type="button" aria-label="加" data-id="wood_orig" data-d="1">＋</button>
-      </div>
-    </div>
     <div class="item" id="card_street">
       <div class="badge" id="b_street"></div>
       <div class="name">單個牌子(香港街道牌)</div>
@@ -250,18 +240,6 @@
         <button type="button" aria-label="減" data-id="street" data-d="-1">−</button>
         <span class="n zero" id="n_street">0</span>
         <button type="button" aria-label="加" data-id="street" data-d="1">＋</button>
-      </div>
-    </div>
-    <div class="item" id="card_street_orig">
-      <div class="badge" id="b_street_orig"></div>
-      <div class="name">單個牌子(香港街道牌) 原價</div>
-      
-      <div class="price">$43</div>
-      <div class="picks" id="picks_street_orig"></div>
-      <div class="qty">
-        <button type="button" aria-label="減" data-id="street_orig" data-d="-1">−</button>
-        <span class="n zero" id="n_street_orig">0</span>
-        <button type="button" aria-label="加" data-id="street_orig" data-d="1">＋</button>
       </div>
     </div>
     <div class="item" id="card_acc">
@@ -276,18 +254,6 @@
         <button type="button" aria-label="加" data-id="acc" data-d="1">＋</button>
       </div>
     </div>
-    <div class="item" id="card_acc_orig">
-      <div class="badge" id="b_acc_orig"></div>
-      <div class="name">單個配件 原價</div>
-      
-      <div class="price">$39</div>
-      <div class="picks" id="picks_acc_orig"></div>
-      <div class="qty">
-        <button type="button" aria-label="減" data-id="acc_orig" data-d="-1">−</button>
-        <span class="n zero" id="n_acc_orig">0</span>
-        <button type="button" aria-label="加" data-id="acc_orig" data-d="1">＋</button>
-      </div>
-    </div>
     <div class="item" id="card_custom">
       <div class="badge" id="b_custom"></div>
       <div class="name">訂製費</div>
@@ -297,6 +263,18 @@
         <button type="button" aria-label="減" data-id="custom" data-d="-1">−</button>
         <span class="n zero" id="n_custom">0</span>
         <button type="button" aria-label="加" data-id="custom" data-d="1">＋</button>
+      </div>
+    </div>
+    <div class="item" id="card_office">
+      <div class="badge" id="b_office"></div>
+      <div class="name">辦公室狀態顯示器</div>
+      
+      <div class="price">$78</div>
+      <div class="picks" id="picks_office"></div>
+      <div class="qty">
+        <button type="button" aria-label="減" data-id="office" data-d="-1">−</button>
+        <span class="n zero" id="n_office">0</span>
+        <button type="button" aria-label="加" data-id="office" data-d="1">＋</button>
       </div>
     </div>
   </div>
@@ -434,12 +412,10 @@ const ITEMS = [
   {id:'set_street', g:'regular', name:'完整套裝（香港街道牌版）', price:111},
   {id:'body',       g:'regular', name:'單買主體', price:60},
   {id:'wood',       g:'regular', name:'單個牌子(木牌)', price:30, orig:34},
-  {id:'wood_orig',  g:'regular', name:'單個牌子(木牌) 原價', price:34},
   {id:'street',     g:'regular', name:'單個牌子(香港街道牌)', price:34, orig:43},
-  {id:'street_orig', g:'regular', name:'單個牌子(香港街道牌) 原價', price:43},
   {id:'acc',        g:'regular', name:'單個配件', price:34, orig:39},
-  {id:'acc_orig',   g:'regular', name:'單個配件 原價', price:39},
   {id:'custom',     g:'regular', name:'訂製費', price:20},
+  {id:'office',     g:'regular', name:'辦公室狀態顯示器', price:78},
   {id:'xmas_tree',  g:'xmas', name:'聖誕樹款', price:108},
   {id:'xmas_pack',  g:'xmas', name:'聖誕組合包（聖誕樹 + 聖誕襪）', price:63},
 ];
@@ -473,23 +449,28 @@ const STREET_SIGNS = WOOD_SIGNS.map(name => name + '（香港街道版）');
 const SIGN_ITEMS = {
   set_wood: WOOD_SIGNS,
   wood: WOOD_SIGNS,
-  wood_orig: WOOD_SIGNS,
   set_street: STREET_SIGNS,
   street: STREET_SIGNS,
-  street_orig: STREET_SIGNS
+  office: STREET_SIGNS
 };
 const BODIES = ['001 灰咪','002 吉娃娃','003 橘柴','004 橘咪','005 薩摩耶','006 黑白貓','007 水獺','008 英短貓','009 法鬥','010 八哥','011 黑咪','012 黑法鬥','013 黑柴'];
 const ACCESSORIES = ['行李箱','公事包','午餐袋','枕頭','廁紙','水杯','寵物碗'];
 const SET_ITEMS = {set_wood:true, set_street:true};
 const TREE_TYPES = ['八哥','法鬥','灰貓'];
-const picks = {set_wood:[], set_street:[], wood:[], wood_orig:[], street:[], street_orig:[], acc:[], acc_orig:[], body:[], xmas_tree:[]};
+const picks = {set_wood:[], set_street:[], wood:[], street:[], acc:[], body:[], xmas_tree:[], office:[]};
+// 市集優惠款：每件記 {name, mode}，mode 係「加購」（市集優惠價）或者「單買」（原價）
+const MODE_ITEMS = {wood:true, street:true, acc:true};
+let pendingMode = '';
+function pickName(p){ return (p && typeof p === 'object') ? p.name : p; }
+function pickLabel(p){ return (p && typeof p === 'object') ? p.mode + ' · ' + p.name : p; }
+function modePrice(it, mode){ return mode === '單買' ? it.orig : it.price; }
 let pickingId = null;
 let pickStep = 'sign';
 let pendingSign = '';
 let pendingBody = '';
 
 function needsChoice(id){
-  return !!SIGN_ITEMS[id] || id === 'acc' || id === 'acc_orig' || id === 'body' || id === 'xmas_tree';
+  return !!SIGN_ITEMS[id] || id === 'acc' || id === 'body' || id === 'xmas_tree';
 }
 
 function signSummary(id){
@@ -510,7 +491,7 @@ function renderPicks(){
     if (!box) return;
     const counts = {};
     const order = [];
-    picks[id].forEach(name => {
+    picks[id].map(pickLabel).forEach(name => {
       if (!counts[name]){ counts[name]=0; order.push(name); }
       counts[name]++;
     });
@@ -528,12 +509,22 @@ function openSignPick(id){
   pickingId = id;
   pendingSign = '';
   pendingBody = '';
+  pendingMode = '';
+  if (MODE_ITEMS[id]){
+    pickStep = 'mode';
+    const item = ITEMS.find(i => i.id === id);
+    fillPicker('揀加購定單買', ['加購', '單買']);
+    const btns = document.querySelectorAll('#signgrid button');
+    btns[0].innerHTML = '加購 <span class="modeprice">' + '$' + item.price + '</span> <span class="modenote">市集優惠</span>';
+    btns[1].innerHTML = '單買 <span class="modeprice">' + '$' + item.orig + '</span> <span class="modenote">原價</span>';
+    return;
+  }
   if (id === 'body'){
     pickStep = 'bodyonly';
     fillPicker('揀主體', BODIES);
     return;
   }
-  if (id === 'acc' || id === 'acc_orig'){
+  if (id === 'acc'){
     pickStep = 'acc';
     fillPicker('揀配件', ACCESSORIES);
     return;
@@ -555,6 +546,7 @@ function closeSignPick(){
   pickingId = null;
   pendingSign = '';
   pendingBody = '';
+  pendingMode = '';
   pickStep = 'sign';
   document.getElementById('signpick').classList.remove('open');
 }
@@ -565,6 +557,18 @@ document.getElementById('signpick').addEventListener('click', e => {
   if (b && pickingId){
     const choice = b.dataset.sign;
     const itemName = (ITEMS.find(i => i.id === pickingId) || {}).name || '';
+    if (pickStep === 'mode' && MODE_ITEMS[pickingId]){
+      pendingMode = choice;
+      if (pickingId === 'acc'){
+        pickStep = 'acc';
+        fillPicker('揀配件', ACCESSORIES);
+      } else {
+        pickStep = 'sign';
+        fillPicker('揀牌子', SIGN_ITEMS[pickingId]);
+      }
+      document.getElementById('signpick_sub').textContent = itemName + ' · ' + pendingMode + ' ' + '$' + modePrice(ITEMS.find(i => i.id === pickingId), pendingMode);
+      return;
+    }
     if (pickStep === 'body' && SET_ITEMS[pickingId]){
       pendingBody = choice;
       pickStep = 'sign';
@@ -580,7 +584,8 @@ document.getElementById('signpick').addEventListener('click', e => {
       return;
     }
     const label = (pickStep === 'acc' && pendingSign) ? (pendingBody ? pendingBody + ' · ' : '') + pendingSign + ' · ' + choice : choice;
-    picks[pickingId].push(label);
+    if (MODE_ITEMS[pickingId]) picks[pickingId].push({name: label, mode: pendingMode === '單買' ? '單買' : '加購'});
+    else picks[pickingId].push(label);
     qty[pickingId] = picks[pickingId].length;
     closeSignPick();
     calc();
@@ -591,7 +596,8 @@ document.addEventListener('click', e => {
   if (!chip) return;
   const id = chip.dataset.unpick;
   const name = chip.dataset.sign;
-  const idx = picks[id].lastIndexOf(name);
+  let idx = -1;
+  for (let i = picks[id].length - 1; i >= 0; i--){ if (pickLabel(picks[id][i]) === name){ idx = i; break; } }
   if (idx >= 0) picks[id].splice(idx, 1);
   qty[id] = picks[id].length;
   calc();
@@ -612,6 +618,17 @@ function calc(){
     if (!q) return;
     let charged = q;
     if (deals && (it.id === 'body' || it.id === 'xmas_pack')) charged = q - deals;
+    if (charged > 0 && MODE_ITEMS[it.id]){
+      ['加購', '單買'].forEach(mode => {
+        const units = picks[it.id].filter(p => p.mode === mode);
+        if (!units.length) return;
+        const amt = units.length * modePrice(it, mode);
+        total += amt;
+        const signs = summaryOf(units.map(pickName));
+        lines.push(`<div class="line"><span>${it.name} · ${mode} × ${units.length}${signs ? `<span class="subs">${signs}</span>` : ''}</span><span>${money(amt)}</span></div>`);
+      });
+      return;
+    }
     if (charged > 0){
       const amt = charged * it.price;
       total += amt;
@@ -832,14 +849,21 @@ function tgItemLines(){
       tgGroups(picks.set_street).forEach(g => rows.push(tgRow('香港街道牌版完整套裝', tgSetChoices(g.name, true), '（', '）', g.n, it.price * g.n)));
     } else if (id === 'body'){
       tgGroups(picks.body.slice(deals)).forEach(g => rows.push(tgRow('單買主體', g.name, '(', ')', g.n, it.price * g.n)));
-    } else if (id === 'wood' || id === 'street' || id === 'wood_orig' || id === 'street_orig'){
-      const woodish = id === 'wood' || id === 'wood_orig';
-      const origTag = (id === 'wood_orig' || id === 'street_orig') ? ' 原價' : '';
-      rows.push(tgRow('單個牌子', woodish ? '木牌' : '香港街道牌', '(', ')' + origTag, charged, it.price * charged));
+    } else if (id === 'wood' || id === 'street'){
+      ['加購', '單買'].forEach(mode => {
+        const n = picks[id].filter(p => p.mode === mode).length;
+        if (!n) return;
+        rows.push(tgRow('單個牌子', id === 'wood' ? '木牌' : '香港街道牌', '(', ')' + (mode === '單買' ? ' 原價' : ''), n, modePrice(it, mode) * n));
+      });
+    } else if (id === 'office'){
+      tgGroups(picks.office).forEach(g => rows.push(tgRow('辦公室狀態顯示器', g.name.replace(/（香港街道版）$/, ''), '(', ')', g.n, it.price * g.n)));
     } else if (id === 'xmas_tree'){
       tgGroups(picks.xmas_tree).forEach(g => rows.push(tgRow('聖誕樹款', g.name, '(', ')', g.n, it.price * g.n)));
-    } else if (id === 'acc' || id === 'acc_orig'){
-      tgGroups(picks[id]).forEach(g => rows.push(tgRow(id === 'acc_orig' ? '單個配件 原價' : '單個配件', g.name, '(', ')', g.n, it.price * g.n)));
+    } else if (id === 'acc'){
+      ['加購', '單買'].forEach(mode => {
+        const names = picks.acc.filter(p => p.mode === mode).map(pickName);
+        tgGroups(names).forEach(g => rows.push(tgRow(mode === '單買' ? '單個配件 原價' : '單個配件', g.name, '(', ')', g.n, modePrice(it, mode) * g.n)));
+      });
     } else {
       rows.push(tgRow(it.name, '', '', '', charged, it.price * charged));
     }
